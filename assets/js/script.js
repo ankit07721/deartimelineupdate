@@ -146,12 +146,13 @@ jQuery(document).ready(function ($) {
         $(this).hide();
     });
 
-    // --- ADMIN QUICK ADD EVENT (Live Preview + button) ---
+    // --- ADMIN QUICK ADD / EDIT EVENT (Live Preview) ---
     if ($('#dearti-quick-add-btn').length) {
 
         // Init datepicker with mm/dd/yyyy display format
+        var quickDatePicker = null;
         if (typeof flatpickr !== 'undefined') {
-            flatpickr('#dearti-quick-date', {
+            quickDatePicker = flatpickr('#dearti-quick-date', {
                 dateFormat: "Y-m-d",
                 altFormat: "m/d/Y",
                 altInput: true,
@@ -159,20 +160,71 @@ jQuery(document).ready(function ($) {
             });
         }
 
-        // Open modal
-        $(document).on('click', '#dearti-quick-add-btn', function () {
-            $('#dearti-quick-add-overlay').fadeIn(200).css('display', 'flex');
-        });
-
-        function closeQuickAdd() {
-            $('#dearti-quick-add-overlay').fadeOut(200);
+        function resetQuickForm() {
             $('#dearti-quick-add-form')[0].reset();
+            $('#dearti-quick-post-id').val('');
             $('#dearti-quick-image-id').val('');
             $('#dearti-quick-img-preview').html('<span class="dashicons dashicons-format-image" style="font-size:40px; width:40px; height:40px; color:#94a3b8;"></span>');
             $('#dearti-quick-remove-image').hide();
             $('#dearti-quick-status').text('').css('color', '');
-            $('#dearti-quick-add-form button[type="submit"]').prop('disabled', false).css('opacity', '1');
+            $('#dearti-quick-add-form button[type="submit"]').prop('disabled', false).css('opacity', '1').text('Save Event');
+            $('#dearti-quick-add-title').text('Add New Timeline Item');
+            if (quickDatePicker) {
+                quickDatePicker.clear();
+            }
         }
+
+        function closeQuickAdd() {
+            $('#dearti-quick-add-overlay').fadeOut(200);
+            resetQuickForm();
+        }
+
+        // Open modal for adding new event
+        $(document).on('click', '#dearti-quick-add-btn', function () {
+            resetQuickForm();
+            $('#dearti-quick-add-overlay').fadeIn(200).css('display', 'flex');
+        });
+
+        // Open modal for editing existing event
+        $(document).on('click', '.dearti-edit-btn', function () {
+            var postId = $(this).data('post-id');
+            resetQuickForm();
+
+            $.post(dearti_ajax.ajax_url, {
+                action: 'dearti_admin_get_event',
+                security: dearti_ajax.nonce,
+                post_id: postId
+            }, function (response) {
+                if (response.success) {
+                    var data = response.data;
+                    $('#dearti-quick-post-id').val(data.post_id);
+                    $('#dearti-quick-add-title').text('Edit Event');
+                    $('[name="title"]').val(data.title);
+                    if (data.date) {
+                        if (quickDatePicker) {
+                            quickDatePicker.setDate(data.date, true);
+                        } else {
+                            $('[name="date"]').val(data.date);
+                        }
+                    }
+                    $('[name="color"]').val(data.color || '#4f46e5');
+                    $('[name="description"]').val(data.description);
+                    $('[name="img_width"]').val(data.img_width);
+                    $('[name="img_height"]').val(data.img_height);
+                    if (data.image_id) {
+                        $('#dearti-quick-image-id').val(data.image_id);
+                        $('#dearti-quick-img-preview').html('<img src="' + data.image_url + '" style="width:100%; height:auto;">');
+                        $('#dearti-quick-remove-image').show();
+                    }
+                    $('#dearti-quick-add-form button[type="submit"]').text('Update Event');
+                    $('#dearti-quick-add-overlay').fadeIn(200).css('display', 'flex');
+                } else {
+                    alert(response.data);
+                }
+            }, 'json').fail(function () {
+                alert('Failed to load event data.');
+            });
+        });
 
         $(document).on('click', '#dearti-quick-add-close, #dearti-quick-cancel', closeQuickAdd);
 
@@ -180,7 +232,7 @@ jQuery(document).ready(function ($) {
             if (e.target === this) closeQuickAdd();
         });
 
-        // Media uploader for quick-add
+        // Media uploader for quick-add/edit
         var dearti_quick_media_frame;
         $(document).on('click', '#dearti-quick-select-image', function (e) {
             e.preventDefault();
@@ -209,12 +261,14 @@ jQuery(document).ready(function ($) {
             $(this).hide();
         });
 
-        // Form submission
+        // Form submission (create or update)
         $('#dearti-quick-add-form').on('submit', function (e) {
             e.preventDefault();
             var $form = $(this);
             var $status = $('#dearti-quick-status');
             var $submitBtn = $form.find('button[type="submit"]');
+            var postId = $('#dearti-quick-post-id').val();
+            var isEdit = postId && postId.length > 0;
 
             // Get date in Y-m-d format from flatpickr
             var dateVal = '';
@@ -224,7 +278,6 @@ jQuery(document).ready(function ($) {
             }
 
             var data = {
-                action: 'dearti_admin_quick_add_event',
                 security: dearti_ajax.nonce,
                 title: $form.find('[name="title"]').val(),
                 date: dateVal,
@@ -235,12 +288,21 @@ jQuery(document).ready(function ($) {
                 image_id: $form.find('[name="image_id"]').val()
             };
 
-            $status.text('Creating event...').css('color', '#4f46e5');
+            if (isEdit) {
+                data.action = 'dearti_admin_update_event';
+                data.post_id = postId;
+                $status.text('Updating event...').css('color', '#4f46e5');
+            } else {
+                data.action = 'dearti_admin_quick_add_event';
+                $status.text('Creating event...').css('color', '#4f46e5');
+            }
+
             $submitBtn.prop('disabled', true).css('opacity', '0.5');
 
             $.post(dearti_ajax.ajax_url, data, function (response) {
                 if (response.success) {
-                    $status.text('Event created! Refreshing preview...').css('color', '#22c55e');
+                    var msg = isEdit ? 'Event updated! Refreshing preview...' : 'Event created! Refreshing preview...';
+                    $status.text(msg).css('color', '#22c55e');
                     setTimeout(function () {
                         closeQuickAdd();
                         // Refresh preview via AJAX
@@ -269,6 +331,66 @@ jQuery(document).ready(function ($) {
             }, 'json').fail(function () {
                 $status.text('Connection error.').css('color', '#ef4444');
                 $submitBtn.prop('disabled', false).css('opacity', '1');
+            });
+        });
+    }
+
+    // --- ADMIN DELETE EVENT (Live Preview) ---
+    if ($('#dearti-preview-content').length) {
+
+        // Show action buttons on hover
+        $(document).on('mouseenter', '.tsp-item, .dearti-h-item', function () {
+            $(this).find('.dearti-action-btns').css('display', 'flex');
+        });
+        $(document).on('mouseleave', '.tsp-item, .dearti-h-item', function () {
+            $(this).find('.dearti-action-btns').css('display', 'none');
+        });
+
+        // Handle delete click
+        $(document).on('click', '.dearti-delete-btn', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var $btn = $(this);
+            var postId = $btn.data('post-id');
+
+            if (!confirm('Are you sure you want to delete this event? This action cannot be undone.')) {
+                return;
+            }
+
+            $btn.css('background', '#94a3b8').prop('disabled', true);
+
+            $.post(dearti_ajax.ajax_url, {
+                action: 'dearti_admin_delete_event',
+                security: dearti_ajax.nonce,
+                post_id: postId
+            }, function (response) {
+                if (response.success) {
+                    // Refresh preview
+                    $.post(dearti_ajax.ajax_url, {
+                        action: 'dearti_render_preview',
+                        security: dearti_ajax.nonce
+                    }, function (html) {
+                        $('#dearti-preview-content').html(html);
+                        // Re-init horizontal navigation
+                        var hWrappers = document.querySelectorAll('.deartimeline-horizontal-wrapper');
+                        for (var i = 0; i < hWrappers.length; i++) {
+                            if (window.deartiInitHorizontal) {
+                                window.deartiInitHorizontal(hWrappers[i]);
+                            }
+                        }
+                        // Re-init reveal animations
+                        $('.tsp-reveal').each(function () {
+                            revealObserver.observe(this);
+                        });
+                    });
+                } else {
+                    alert(response.data);
+                    $btn.css('background', '#ef4444').prop('disabled', false);
+                }
+            }, 'json').fail(function () {
+                alert('Connection error.');
+                $btn.css('background', '#ef4444').prop('disabled', false);
             });
         });
     }

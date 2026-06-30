@@ -229,9 +229,8 @@ function dearti_render_preview_meta_box() {
 	?>
 	<div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px dashed #cbd5e1; min-height: 400px; max-width: 100%; overflow-x: auto;">
 		<div id="dearti-preview-content">
-			<?php echo do_shortcode( '[deartimeline layout="flat"]' ); ?>
 			<div class="tsp-timeline tsp-layout-flat" style="padding-top:0;">
-				<div class="dearti-add-spine-item" style="display:flex; align-items:flex-start; padding-bottom:60px; position:relative;">
+				<div class="dearti-add-spine-item" style="display:flex; align-items:flex-start; padding-bottom:40px; position:relative;">
 					<div style="flex:1;"></div>
 					<div style="flex:0 0 2px; position:relative; align-self:stretch; display:flex; align-items:center; justify-content:center;">
 						<button type="button" id="dearti-quick-add-btn" title="<?php esc_attr_e( 'Quick Add Event', 'deartimeline' ); ?>" style="position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:10; width:36px; height:36px; border-radius:50%; background:#4f46e5; color:#fff; border:none; font-size:20px; cursor:pointer; box-shadow:0 4px 12px rgba(79,70,229,0.4); display:flex; align-items:center; justify-content:center; line-height:1; transition:transform 0.2s;">+</button>
@@ -241,6 +240,7 @@ function dearti_render_preview_meta_box() {
 					</div>
 				</div>
 			</div>
+			<?php echo do_shortcode( '[deartimeline layout="flat"]' ); ?>
 		</div>
 	</div>
 	<?php
@@ -545,6 +545,142 @@ function dearti_render_preview_ajax() {
 }
 add_action( 'wp_ajax_dearti_render_preview', 'dearti_render_preview_ajax' );
 
+/**
+ * AJAX handler for deleting an event from the live preview.
+ */
+function dearti_handle_admin_delete_event() {
+	check_ajax_referer( 'dearti_create_event_nonce', 'security' );
+
+	if ( ! current_user_can( 'delete_posts' ) ) {
+		wp_send_json_error( 'Unauthorized.' );
+	}
+
+	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
+
+	if ( $post_id <= 0 || 'dearti_event' !== get_post_type( $post_id ) ) {
+		wp_send_json_error( 'Invalid event.' );
+	}
+
+	if ( ! wp_delete_post( $post_id, true ) ) {
+		wp_send_json_error( 'Failed to delete event.' );
+	}
+
+	wp_send_json_success( 'Event deleted successfully!' );
+}
+add_action( 'wp_ajax_dearti_admin_delete_event', 'dearti_handle_admin_delete_event' );
+
+/**
+ * AJAX handler for getting event data (for editing).
+ */
+function dearti_handle_admin_get_event() {
+	check_ajax_referer( 'dearti_create_event_nonce', 'security' );
+
+	if ( ! current_user_can( 'edit_posts' ) ) {
+		wp_send_json_error( 'Unauthorized.' );
+	}
+
+	$post_id = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
+
+	if ( $post_id <= 0 || 'dearti_event' !== get_post_type( $post_id ) ) {
+		wp_send_json_error( 'Invalid event.' );
+	}
+
+	$post = get_post( $post_id );
+	$formatted_date = '';
+	$year  = get_post_meta( $post_id, '_dearti_date', true );
+	$day   = get_post_meta( $post_id, '_dearti_day_month', true );
+	if ( $year && $day ) {
+		$timestamp = strtotime( "$day $year" );
+		if ( $timestamp ) {
+			$formatted_date = gmdate( 'Y-m-d', $timestamp );
+		}
+	}
+
+	wp_send_json_success( array(
+		'post_id'     => $post_id,
+		'title'       => get_post_meta( $post_id, '_dearti_title', true ),
+		'date'        => $formatted_date,
+		'color'       => get_post_meta( $post_id, '_dearti_color', true ) ?: '#4f46e5',
+		'description' => get_post_meta( $post_id, '_dearti_description', true ),
+		'image_id'    => get_post_thumbnail_id( $post_id ),
+		'img_width'   => get_post_meta( $post_id, '_dearti_img_width', true ),
+		'img_height'  => get_post_meta( $post_id, '_dearti_img_height', true ),
+		'image_url'   => get_post_thumbnail_id( $post_id ) ? wp_get_attachment_url( get_post_thumbnail_id( $post_id ) ) : '',
+	) );
+}
+add_action( 'wp_ajax_dearti_admin_get_event', 'dearti_handle_admin_get_event' );
+
+/**
+ * AJAX handler for updating an event from the live preview.
+ */
+function dearti_handle_admin_update_event() {
+	check_ajax_referer( 'dearti_create_event_nonce', 'security' );
+
+	if ( ! current_user_can( 'edit_posts' ) ) {
+		wp_send_json_error( 'Unauthorized.' );
+	}
+
+	$post_id     = isset( $_POST['post_id'] ) ? intval( $_POST['post_id'] ) : 0;
+	$title       = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+	$date        = isset( $_POST['date'] ) ? sanitize_text_field( wp_unslash( $_POST['date'] ) ) : '';
+	$color       = isset( $_POST['color'] ) ? sanitize_hex_color( wp_unslash( $_POST['color'] ) ) : '#4f46e5';
+	$description = isset( $_POST['description'] ) ? wp_kses_post( wp_unslash( $_POST['description'] ) ) : '';
+	$img_width   = isset( $_POST['img_width'] ) ? sanitize_text_field( wp_unslash( $_POST['img_width'] ) ) : '';
+	$img_height  = isset( $_POST['img_height'] ) ? sanitize_text_field( wp_unslash( $_POST['img_height'] ) ) : '';
+	$image_id    = isset( $_POST['image_id'] ) ? intval( $_POST['image_id'] ) : 0;
+
+	if ( $post_id <= 0 || 'dearti_event' !== get_post_type( $post_id ) ) {
+		wp_send_json_error( 'Invalid event.' );
+	}
+
+	if ( empty( $title ) ) {
+		wp_send_json_error( 'Title is required.' );
+	}
+
+	remove_action( 'save_post', 'dearti_save_meta_box_data' );
+
+	wp_update_post( array(
+		'ID'         => $post_id,
+		'post_title' => $title,
+		'post_content' => $description,
+	) );
+
+	add_action( 'save_post', 'dearti_save_meta_box_data' );
+
+	update_post_meta( $post_id, '_dearti_title', $title );
+
+	if ( ! empty( $date ) ) {
+		$timestamp = strtotime( $date );
+		if ( $timestamp ) {
+			update_post_meta( $post_id, '_dearti_date', gmdate( 'Y', $timestamp ) );
+			update_post_meta( $post_id, '_dearti_day_month', gmdate( 'M d', $timestamp ) );
+		}
+	}
+
+	update_post_meta( $post_id, '_dearti_color', $color );
+
+	if ( ! empty( $description ) ) {
+		update_post_meta( $post_id, '_dearti_description', $description );
+	}
+
+	if ( ! empty( $img_width ) ) {
+		update_post_meta( $post_id, '_dearti_img_width', $img_width );
+	}
+
+	if ( ! empty( $img_height ) ) {
+		update_post_meta( $post_id, '_dearti_img_height', $img_height );
+	}
+
+	if ( $image_id > 0 ) {
+		set_post_thumbnail( $post_id, $image_id );
+	} else {
+		delete_post_thumbnail( $post_id );
+	}
+
+	wp_send_json_success( 'Event updated successfully!' );
+}
+add_action( 'wp_ajax_dearti_admin_update_event', 'dearti_handle_admin_update_event' );
+
 
 /**
  * Shortcode [timeline]
@@ -565,6 +701,8 @@ function dearti_shortcode( $atts ) {
 	
 	// Map to class names
 	$anim_class = 'tsp-reveal-' . str_replace( '-in', '', str_replace( '-up', '', $animation ) );
+
+	$can_delete = is_admin();
 
 	$args = array(
 		'post_type'      => 'dearti_event',
@@ -633,8 +771,14 @@ function dearti_shortcode( $atts ) {
 				$h_day   = $h_stamp ? gmdate( 'd', $h_stamp ) : '';
 				$h_year  = $h_stamp ? gmdate( 'Y', $h_stamp ) : $h_year_label;
 				?>
-				<div class="dearti-h-item">
-					<div class="dearti-h-card">
+				<div class="dearti-h-item" data-post-id="<?php echo get_the_ID(); ?>">
+					<div class="dearti-h-card" style="position:relative;">
+						<?php if ( $can_delete ) : ?>
+							<div class="dearti-action-btns" style="position:absolute; top:8px; right:8px; z-index:20; display:none; gap:4px;">
+								<button type="button" class="dearti-edit-btn" data-post-id="<?php echo get_the_ID(); ?>" title="<?php esc_attr_e( 'Edit Event', 'deartimeline' ); ?>" style="width:26px; height:26px; border-radius:50%; background:#4f46e5; color:#fff; border:none; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; box-shadow:0 2px 6px rgba(79,70,229,0.4);">&#9998;</button>
+								<button type="button" class="dearti-delete-btn" data-post-id="<?php echo get_the_ID(); ?>" title="<?php esc_attr_e( 'Delete Event', 'deartimeline' ); ?>" style="width:26px; height:26px; border-radius:50%; background:#ef4444; color:#fff; border:none; font-size:15px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; box-shadow:0 2px 6px rgba(239,68,68,0.4);">&times;</button>
+							</div>
+						<?php endif; ?>
 						<?php if ( has_post_thumbnail() ) :
 							$h_img_style = '';
 							if ( ! empty( $h_img_w ) ) $h_img_style .= 'width:' . esc_attr( $h_img_w ) . ';';
@@ -715,7 +859,13 @@ function dearti_shortcode( $atts ) {
 			}
 			?>
 			<?php $zigzag_class = ( $tsp_item_index % 2 === 0 ) ? '' : 'tsp-zigzag-even'; ?>
-			<div class="tsp-item tsp-reveal <?php echo esc_attr( $anim_class ); ?> <?php echo esc_attr( $cat_slugs ); ?> <?php echo esc_attr( $zigzag_class ); ?>" data-category="<?php echo esc_attr( $cat_slugs ); ?>" data-year-group="<?php echo esc_attr( $year_label ); ?>" <?php echo $color_var ? 'style="' . esc_attr( $color_var ) . '"' : ''; ?>>
+			<div class="tsp-item tsp-reveal <?php echo esc_attr( $anim_class ); ?> <?php echo esc_attr( $cat_slugs ); ?> <?php echo esc_attr( $zigzag_class ); ?>" data-post-id="<?php echo get_the_ID(); ?>" data-category="<?php echo esc_attr( $cat_slugs ); ?>" data-year-group="<?php echo esc_attr( $year_label ); ?>" <?php echo $color_var ? 'style="' . esc_attr( $color_var ) . '"' : ''; ?>>
+			<?php if ( $can_delete ) : ?>
+				<div class="dearti-action-btns" style="position:absolute; top:12px; right:12px; z-index:20; display:none; gap:4px;">
+					<button type="button" class="dearti-edit-btn" data-post-id="<?php echo get_the_ID(); ?>" title="<?php esc_attr_e( 'Edit Event', 'deartimeline' ); ?>" style="width:28px; height:28px; border-radius:50%; background:#4f46e5; color:#fff; border:none; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; box-shadow:0 2px 6px rgba(79,70,229,0.4);">&#9998;</button>
+					<button type="button" class="dearti-delete-btn" data-post-id="<?php echo get_the_ID(); ?>" title="<?php esc_attr_e( 'Delete Event', 'deartimeline' ); ?>" style="width:28px; height:28px; border-radius:50%; background:#ef4444; color:#fff; border:none; font-size:16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; box-shadow:0 2px 6px rgba(239,68,68,0.4);">&times;</button>
+				</div>
+			<?php endif; ?>
 			<?php $tsp_item_index++; ?>
 				
 				<?php if ( $layout === 'classic' ) : ?>
@@ -832,10 +982,11 @@ function dearti_admin_quick_add_modal() {
 				#dearti-quick-add-overlay p { margin-bottom:16px; }
 			</style>
 			<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #e2e8f0;">
-				<h3 style="margin:0; font-size:1.2rem; color:#0f172a;"><?php esc_html_e( 'Add New Timeline Item', 'deartimeline' ); ?></h3>
+				<h3 id="dearti-quick-add-title" style="margin:0; font-size:1.2rem; color:#0f172a;"><?php esc_html_e( 'Add New Timeline Item', 'deartimeline' ); ?></h3>
 				<button type="button" id="dearti-quick-add-close" style="background:none; border:none; font-size:28px; cursor:pointer; color:#64748b; line-height:1; padding:0 5px;">&times;</button>
 			</div>
 			<form id="dearti-quick-add-form">
+				<input type="hidden" name="post_id" id="dearti-quick-post-id" value="">
 				<p>
 					<label><?php esc_html_e( 'Event Title:', 'deartimeline' ); ?></label>
 					<input type="text" name="title" placeholder="<?php esc_attr_e( 'If empty, main Title is used.', 'deartimeline' ); ?>" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">

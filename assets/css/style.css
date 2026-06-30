@@ -1591,6 +1591,43 @@ body.tsp-modal-open {
     text-decoration: underline;
 }
 
+/* --- ADMIN ACTION BUTTONS (edit + delete row) --- */
+.dearti-action-btns {
+    transition: opacity 0.2s;
+}
+
+.dearti-edit-btn,
+.dearti-delete-btn {
+    transition: background 0.2s, transform 0.2s;
+    opacity: 0.9;
+}
+
+.dearti-edit-btn:hover {
+    background: #4338ca !important;
+    transform: scale(1.15);
+}
+
+.dearti-delete-btn:hover {
+    background: #dc2626 !important;
+    transform: scale(1.15);
+}
+
+.tsp-item {
+    position: relative;
+}
+
+.tsp-layout-flat .tsp-item {
+    position: relative;
+}
+
+.tsp-layout-classic .tsp-item {
+    position: relative;
+}
+
+.dearti-h-card {
+    position: relative;
+}
+
 /* --- ADMIN QUICK ADD MODAL FORM --- */
 #dearti-quick-add-overlay input[type="text"]:focus,
 #dearti-quick-add-overlay textarea:focus {
