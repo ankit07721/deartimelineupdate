@@ -227,16 +227,16 @@ function dearti_color_meta_box_html( $post ) {
 
 function dearti_render_preview_meta_box() {
 	?>
-	<div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px dashed #cbd5e1; min-height: 400px; max-width: 100%; overflow-x: auto;">
+	<div class="dearti-preview-wrap">
 		<div id="dearti-preview-content">
 			<div class="tsp-timeline tsp-layout-flat" style="padding-top:0;">
-				<div class="dearti-add-spine-item" style="display:flex; align-items:flex-start; padding-bottom:40px; position:relative;">
-					<div style="flex:1;"></div>
-					<div style="flex:0 0 2px; position:relative; align-self:stretch; display:flex; align-items:center; justify-content:center;">
-						<button type="button" id="dearti-quick-add-btn" title="<?php esc_attr_e( 'Quick Add Event', 'deartimeline' ); ?>" style="position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:10; width:36px; height:36px; border-radius:50%; background:#4f46e5; color:#fff; border:none; font-size:20px; cursor:pointer; box-shadow:0 4px 12px rgba(79,70,229,0.4); display:flex; align-items:center; justify-content:center; line-height:1; transition:transform 0.2s;">+</button>
+				<div class="dearti-add-spine-item">
+					<div class="dearti-add-spine-col"></div>
+					<div class="dearti-add-spine-line">
+						<button type="button" id="dearti-quick-add-btn" title="<?php esc_attr_e( 'Quick Add Event', 'deartimeline' ); ?>">+</button>
 					</div>
-					<div style="flex:1; padding-left:24px; padding-top:4px;">
-						<span class="dearti-quick-add-label" style="color:#4f46e5; font-weight:600; font-size:14px; cursor:pointer;" onclick="jQuery('#dearti-quick-add-btn').trigger('click');"><?php esc_html_e( 'Add New Event', 'deartimeline' ); ?></span>
+					<div class="dearti-add-spine-label">
+						<span class="dearti-quick-add-label" onclick="jQuery('#dearti-quick-add-btn').trigger('click');"><?php esc_html_e( 'Add New Event', 'deartimeline' ); ?></span>
 					</div>
 				</div>
 			</div>
@@ -973,61 +973,59 @@ function dearti_admin_quick_add_modal() {
 		return;
 	}
 	?>
-	<div id="dearti-quick-add-overlay" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.75); backdrop-filter:blur(4px); justify-content:center; align-items:center;">
-		<div style="background:#fff; width:90%; max-width:560px; border-radius:16px; padding:30px; max-height:85vh; overflow-y:auto; box-shadow:0 40px 80px rgba(0,0,0,0.3); animation:deartiModalIn 0.3s ease;">
-			<style>
-				@keyframes deartiModalIn { from{opacity:0;transform:scale(0.95) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
-				#dearti-quick-add-overlay label { display:block; font-weight:700; margin-bottom:5px; color:#1e293b; font-size:13px; }
-				#dearti-quick-add-overlay small { color:#64748b; font-size:12px; }
-				#dearti-quick-add-overlay p { margin-bottom:16px; }
-			</style>
-			<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #e2e8f0;">
-				<h3 id="dearti-quick-add-title" style="margin:0; font-size:1.2rem; color:#0f172a;"><?php esc_html_e( 'Add New Timeline Item', 'deartimeline' ); ?></h3>
-				<button type="button" id="dearti-quick-add-close" style="background:none; border:none; font-size:28px; cursor:pointer; color:#64748b; line-height:1; padding:0 5px;">&times;</button>
+	<div id="dearti-quick-add-overlay" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);justify-content:center;align-items:center;">
+		<div class="dearti-modal-box">
+			<div class="dearti-modal-header">
+				<h3 id="dearti-quick-add-title"><?php esc_html_e( 'Add New Timeline Item', 'deartimeline' ); ?></h3>
+				<button type="button" id="dearti-quick-add-close">&times;</button>
 			</div>
 			<form id="dearti-quick-add-form">
 				<input type="hidden" name="post_id" id="dearti-quick-post-id" value="">
-				<p>
-					<label><?php esc_html_e( 'Event Title:', 'deartimeline' ); ?></label>
-					<input type="text" name="title" placeholder="<?php esc_attr_e( 'If empty, main Title is used.', 'deartimeline' ); ?>" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
-				</p>
-				<p>
-					<label><?php esc_html_e( 'Event Date:', 'deartimeline' ); ?></label>
-					<input type="text" name="date" id="dearti-quick-date" placeholder="mm/dd/yyyy" autocomplete="off" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
-					<small><?php esc_html_e( 'Select the event date for the calendar box display.', 'deartimeline' ); ?></small>
-				</p>
-				<p>
-					<label><?php esc_html_e( 'Background Color:', 'deartimeline' ); ?></label><br>
-					<input type="color" name="color" value="#4f46e5" style="height:40px; cursor:pointer; border:1px solid #e2e8f0; border-radius:6px; padding:2px;">
-				</p>
-				<p>
-					<label><?php esc_html_e( 'Event Description:', 'deartimeline' ); ?></label>
-					<textarea name="description" rows="4" placeholder="<?php esc_attr_e( 'This description will be shown on the timeline. If left empty, the main content will be used.', 'deartimeline' ); ?>" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;"></textarea>
-				</p>
-				<p>
-					<label><?php esc_html_e( 'Featured Image:', 'deartimeline' ); ?></label>
-					<div id="dearti-quick-img-preview" style="margin:10px 0; min-height:80px; max-width:180px; border:1px dashed #cbd5e1; border-radius:8px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-						<span class="dashicons dashicons-format-image" style="font-size:40px; width:40px; height:40px; color:#94a3b8;"></span>
+				<div class="dearti-modal-body">
+					<div class="dearti-field">
+						<label><?php esc_html_e( 'Event Title:', 'deartimeline' ); ?></label>
+						<input type="text" name="title" placeholder="<?php esc_attr_e( 'If empty, main Title is used.', 'deartimeline' ); ?>">
 					</div>
-					<input type="hidden" name="image_id" id="dearti-quick-image-id" value="">
-					<button type="button" id="dearti-quick-select-image" class="button"><?php esc_html_e( 'Set Featured Image', 'deartimeline' ); ?></button>
-					<button type="button" id="dearti-quick-remove-image" class="button" style="display:none; color:#ef4444; border-color:#ef4444;"><?php esc_html_e( 'Remove', 'deartimeline' ); ?></button>
-				</p>
-				<div style="display:flex; gap:16px;">
-					<p style="flex:1;">
-						<label><?php esc_html_e( 'Image Width:', 'deartimeline' ); ?></label>
-						<input type="text" name="img_width" placeholder="e.g. 100% or 300px" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
-					</p>
-					<p style="flex:1;">
-						<label><?php esc_html_e( 'Image Height:', 'deartimeline' ); ?></label>
-						<input type="text" name="img_height" placeholder="e.g. auto or 200px" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
-					</p>
+					<div class="dearti-field">
+						<label><?php esc_html_e( 'Event Date:', 'deartimeline' ); ?></label>
+						<input type="text" name="date" id="dearti-quick-date" placeholder="mm/dd/yyyy" autocomplete="off">
+						<small><?php esc_html_e( 'Select the event date for the calendar box display.', 'deartimeline' ); ?></small>
+					</div>
+					<div class="dearti-field">
+						<label><?php esc_html_e( 'Background Color:', 'deartimeline' ); ?></label>
+						<input type="color" name="color" value="#4f46e5">
+					</div>
+					<div class="dearti-field">
+						<label><?php esc_html_e( 'Event Description:', 'deartimeline' ); ?></label>
+						<textarea name="description" rows="4" placeholder="<?php esc_attr_e( 'This description will be shown on the timeline. If left empty, the main content will be used.', 'deartimeline' ); ?>"></textarea>
+					</div>
+					<div class="dearti-field">
+						<label><?php esc_html_e( 'Featured Image:', 'deartimeline' ); ?></label>
+						<div id="dearti-quick-img-preview">
+							<span class="dashicons dashicons-format-image"></span>
+						</div>
+						<input type="hidden" name="image_id" id="dearti-quick-image-id" value="">
+						<div class="dearti-img-actions">
+							<button type="button" id="dearti-quick-select-image" class="button"><?php esc_html_e( 'Set Featured Image', 'deartimeline' ); ?></button>
+							<button type="button" id="dearti-quick-remove-image" class="button" style="display:none;"><?php esc_html_e( 'Remove', 'deartimeline' ); ?></button>
+						</div>
+					</div>
+					<div class="dearti-field-row">
+						<div class="dearti-field">
+							<label><?php esc_html_e( 'Image Width:', 'deartimeline' ); ?></label>
+							<input type="text" name="img_width" placeholder="e.g. 100% or 300px">
+						</div>
+						<div class="dearti-field">
+							<label><?php esc_html_e( 'Image Height:', 'deartimeline' ); ?></label>
+							<input type="text" name="img_height" placeholder="e.g. auto or 200px">
+						</div>
+					</div>
 				</div>
-				<div style="margin-top:20px; padding-top:15px; border-top:1px solid #e2e8f0; display:flex; gap:10px; justify-content:flex-end;">
+				<div class="dearti-modal-footer">
 					<button type="button" id="dearti-quick-cancel" class="button"><?php esc_html_e( 'Cancel', 'deartimeline' ); ?></button>
-					<button type="submit" class="button button-primary" style="background:#4f46e5; border-color:#4338ca;"><?php esc_html_e( 'Save Event', 'deartimeline' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Save Event', 'deartimeline' ); ?></button>
 				</div>
-				<div id="dearti-quick-status" style="margin-top:12px; font-weight:600; text-align:center; font-size:13px;"></div>
+				<div id="dearti-quick-status"></div>
 			</form>
 		</div>
 	</div>

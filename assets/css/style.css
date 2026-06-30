@@ -294,15 +294,38 @@
     background: #fff;
     border-radius: 20px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.03);
-    /* Refined shadow + border */
     overflow: hidden;
     opacity: 1;
     transform: none;
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    position: relative;
 }
 
-.tsp-card:hover {
-    transform: translateY(-8px) scale(1.01);
+.tsp-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tsp-primary), var(--tsp-primary-light));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 1;
+}
+
+.tsp-item:hover .tsp-card {
+    transform: translateY(-6px);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+}
+
+.tsp-item:hover .tsp-card::before {
+    opacity: 1;
+}
+
+.tsp-card-header {
+    position: relative;
+    z-index: 2;
 }
 
 .tsp-card-header {
@@ -968,12 +991,42 @@ body.tsp-modal-open {
     border-radius: var(--tsp-radius);
     padding: 24px 28px;
     box-shadow: var(--tsp-shadow);
-    transition: box-shadow 0.25s ease, transform 0.25s ease;
+    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border: 1px solid rgba(0,0,0,0.03);
+    position: relative;
+    overflow: hidden;
+}
+
+.tsp-layout-flat .tsp-card-text::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tsp-primary), var(--tsp-primary-light));
+    opacity: 0;
+    transition: opacity 0.4s ease;
 }
 
 .tsp-layout-flat .tsp-item:hover .tsp-card-text {
-    box-shadow: var(--tsp-shadow-md);
-    transform: translateY(-2px);
+    box-shadow: var(--tsp-shadow-lg);
+    transform: translateY(-4px);
+    border-color: rgba(79,70,229,0.08);
+}
+
+.tsp-layout-flat .tsp-item:hover .tsp-card-text::before {
+    opacity: 1;
+}
+
+.tsp-layout-flat .tsp-card-image {
+    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border: 1px solid rgba(0,0,0,0.03);
+}
+
+.tsp-layout-flat .tsp-item:hover .tsp-card-image {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: var(--tsp-shadow-lg);
 }
 
 /* --- Date Badge (Calendar Box) --- */
@@ -1422,12 +1475,13 @@ body.tsp-modal-open {
 }
 
 .dearti-h-item:hover .dearti-h-card {
-    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.8);
-    transform: scale(1.03);
+    box-shadow: 0 24px 48px -12px rgba(79, 70, 229, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.8);
+    transform: scale(1.03) translateY(-4px);
 }
 
 .dearti-h-item:hover .dearti-h-card::before {
     height: 5px;
+    background: linear-gradient(90deg, var(--tsp-primary), #a855f7, var(--tsp-primary));
 }
 
 /* --- Card Image --- */
@@ -1576,43 +1630,191 @@ body.tsp-modal-open {
     }
 }
 
-/* --- ADMIN QUICK ADD BUTTON (inline on spine) --- */
+/* --- PREVIEW CONTAINER --- */
+.dearti-preview-wrap {
+    background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    min-height: 400px;
+    max-width: 100%;
+    overflow-x: auto;
+    position: relative;
+}
+
+.dearti-preview-wrap::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #4f46e5, #6366f1, #4f46e5);
+    border-radius: 12px 12px 0 0;
+    opacity: 0.6;
+}
+
+/* Add spine item row */
+.dearti-add-spine-item {
+    display: flex;
+    align-items: flex-start;
+    padding-bottom: 0;
+    position: relative;
+}
+
+.dearti-add-spine-col {
+    flex: 1;
+}
+
+.dearti-add-spine-line {
+    flex: 0 0 2px;
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.dearti-add-spine-label {
+    flex: 1;
+    padding-left: 24px;
+    padding-top: 6px;
+}
+
+/* --- SPINE ADD BUTTON --- */
+#dearti-quick-add-btn {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+    border: none;
+    font-size: 22px;
+    font-weight: 300;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-shadow: 0 4px 16px rgba(79,70,229,0.45);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: deartiPulseGlow 3s ease-in-out infinite;
+}
+
 #dearti-quick-add-btn:hover {
-    transform: translateX(-50%) scale(1.15) !important;
-    background: #4338ca !important;
+    transform: translateX(-50%) scale(1.18);
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+    box-shadow: 0 6px 25px rgba(79,70,229,0.6);
+    animation: none;
 }
 
 #dearti-quick-add-btn:active {
-    transform: translateX(-50%) scale(0.95) !important;
+    transform: translateX(-50%) scale(0.92);
 }
 
-.dearti-add-spine-item:hover .dearti-quick-add-label {
-    color: #4338ca !important;
-    text-decoration: underline;
+@keyframes deartiPulseGlow {
+    0%, 100% { box-shadow: 0 4px 16px rgba(79,70,229,0.45); }
+    50% { box-shadow: 0 4px 28px rgba(79,70,229,0.7), 0 0 0 5px rgba(79,70,229,0.08); }
 }
 
-/* --- ADMIN ACTION BUTTONS (edit + delete row) --- */
+.dearti-add-spine-label {
+    flex: 1;
+    padding-left: 28px;
+    padding-top: 8px;
+}
+
+.dearti-quick-add-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #4f46e5;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    padding: 4px 12px 4px 8px;
+    border-radius: 8px;
+    background: rgba(79,70,229,0.06);
+}
+
+.dearti-quick-add-label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4f46e5;
+    transition: transform 0.25s ease;
+}
+
+.dearti-quick-add-label:hover {
+    color: #4338ca;
+    background: rgba(79,70,229,0.12);
+    transform: translateX(2px);
+}
+
+.dearti-quick-add-label:hover::before {
+    transform: scale(1.4);
+}
+
+/* --- PREMIUM ADMIN UI: Timeline Editor --- */
+
+/* Action buttons container (edit + delete) */
 .dearti-action-btns {
-    transition: opacity 0.2s;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    opacity: 0;
+}
+
+.tsp-item:hover .dearti-action-btns,
+.dearti-h-item:hover .dearti-action-btns {
+    opacity: 1;
 }
 
 .dearti-edit-btn,
 .dearti-delete-btn {
-    transition: background 0.2s, transform 0.2s;
-    opacity: 0.9;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.dearti-edit-btn::after,
+.dearti-delete-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    opacity: 0;
+    transition: opacity 0.3s;
 }
 
 .dearti-edit-btn:hover {
     background: #4338ca !important;
-    transform: scale(1.15);
+    transform: scale(1.18);
+    box-shadow: 0 4px 15px rgba(79,70,229,0.5) !important;
 }
 
 .dearti-delete-btn:hover {
     background: #dc2626 !important;
-    transform: scale(1.15);
+    transform: scale(1.18);
+    box-shadow: 0 4px 15px rgba(239,68,68,0.5) !important;
 }
 
-.tsp-item {
+.dearti-edit-btn:active,
+.dearti-delete-btn:active {
+    transform: scale(0.92);
+}
+
+.tsp-item,
+.dearti-h-item {
     position: relative;
 }
 
@@ -1628,23 +1830,314 @@ body.tsp-modal-open {
     position: relative;
 }
 
-/* --- ADMIN QUICK ADD MODAL FORM --- */
-#dearti-quick-add-overlay input[type="text"]:focus,
-#dearti-quick-add-overlay textarea:focus {
+/* --- Preview Container --- */
+#dearti-preview-content .tsp-timeline-container {
+    margin: 20px auto;
+}
+
+/* --- PREMIUM QUICK-ADD/EDIT MODAL --- */
+
+/* Overlay */
+#dearti-quick-add-overlay {
+    transition: opacity 0.3s ease;
+}
+
+/* Modal box */
+.dearti-modal-box {
+    width: 90%;
+    max-width: 560px;
+    background: linear-gradient(145deg, #ffffff 0%, #fafbfc 100%);
+    border-radius: 20px;
+    box-shadow: 0 40px 80px rgba(15,23,42,0.35), 0 0 0 1px rgba(255,255,255,0.1);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    animation: deartiModalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Make form scrollable within the modal */
+#dearti-quick-add-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+@keyframes deartiModalSlideUp {
+    from { opacity: 0; transform: scale(0.92) translateY(30px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Modal header */
+.dearti-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.dearti-modal-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Close button */
+#dearti-quick-add-close {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(0,0,0,0.03) !important;
+    border: none !important;
+    font-size: 22px !important;
+    color: #64748b !important;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    line-height: 1;
+    padding: 0 !important;
+}
+
+#dearti-quick-add-close:hover {
+    background: #f43f5e !important;
+    color: #fff !important;
+    transform: rotate(90deg) scale(1.1);
+}
+
+/* Scrollable body */
+.dearti-modal-body {
+    padding: 24px 28px 20px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dearti-modal-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.dearti-modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dearti-modal-body::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.dearti-modal-body::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Footer */
+.dearti-modal-footer {
+    padding: 16px 28px 24px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+/* Field wrapper */
+.dearti-field {
+    margin-bottom: 18px;
+}
+
+.dearti-field-row {
+    display: flex;
+    gap: 16px;
+}
+
+.dearti-field-row .dearti-field {
+    flex: 1;
+}
+
+/* Labels */
+.dearti-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #334155;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Helper text */
+.dearti-field small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+/* Form inputs */
+.dearti-field input[type="text"],
+.dearti-field textarea,
+.dearti-field input[type="color"] {
+    transition: all 0.25s ease;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    padding: 11px 14px;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.dearti-field input[type="text"]:hover,
+.dearti-field textarea:hover {
+    border-color: #cbd5e1;
+}
+
+.dearti-field input[type="text"]:focus,
+.dearti-field textarea:focus {
     border-color: #4f46e5 !important;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1) !important;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12) !important;
+    outline: none !important;
+    background: #fff;
+}
+
+.dearti-field input[type="color"] {
+    height: 42px;
+    padding: 3px;
+    cursor: pointer;
+}
+
+.dearti-field input[type="color"]:hover {
+    border-color: #cbd5e1;
+}
+
+.dearti-field input[type="color"]:focus {
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12) !important;
     outline: none !important;
 }
 
-#dearti-quick-add-overlay .button-primary {
-    transition: background 0.2s, transform 0.2s;
+/* Image preview */
+#dearti-quick-img-preview {
+    margin: 10px 0;
+    min-height: 90px;
+    max-width: 200px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-#dearti-quick-add-overlay .button-primary:hover {
-    background: #4338ca !important;
-    transform: translateY(-1px);
+#dearti-quick-img-preview img {
+    border-radius: 8px;
+    width: 100%;
+    height: auto;
 }
 
-#dearti-quick-add-overlay .button-primary:active {
+#dearti-quick-img-preview .dashicons {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: #94a3b8;
+}
+
+/* Image actions */
+.dearti-img-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.dearti-img-actions .button {
+    transition: all 0.2s ease !important;
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    font-size: 13px !important;
+    padding: 6px 16px !important;
+}
+
+#dearti-quick-select-image:hover {
+    background: #f1f5f9 !important;
+    border-color: #4f46e5 !important;
+    color: #4f46e5 !important;
+}
+
+#dearti-quick-remove-image {
+    color: #ef4444 !important;
+    border-color: #ef4444 !important;
+}
+
+#dearti-quick-remove-image:hover {
+    background: #fef2f2 !important;
+}
+
+/* Footer buttons */
+.dearti-modal-footer .button {
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    padding: 10px 24px !important;
+}
+
+#dearti-quick-cancel {
+    background: #fff !important;
+    border: 1.5px solid #e2e8f0 !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+}
+
+#dearti-quick-cancel:hover {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+
+.dearti-modal-footer .button-primary {
+    background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+    border: none !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 14px rgba(79,70,229,0.3) !important;
+}
+
+.dearti-modal-footer .button-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(79,70,229,0.4) !important;
+}
+
+.dearti-modal-footer .button-primary:active {
     transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(79,70,229,0.3) !important;
+}
+
+.dearti-modal-footer .button-primary:disabled {
+    opacity: 0.5;
+    transform: none;
+}
+
+/* Status message */
+#dearti-quick-status {
+    padding: 10px 28px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s;
 }
