@@ -146,21 +146,12 @@ add_action( 'admin_footer', 'dearti_add_preview_button' );
  */
 function dearti_add_meta_boxes() {
 	add_meta_box(
-		'dearti_color_box',
-		__( 'Event Styling', 'deartimeline' ),
-		'dearti_color_meta_box_html',
-		'dearti_event',
-		'normal',
-		'high'
-	);
-
-	add_meta_box(
 		'dearti_live_preview_box',
 		__( 'Live Desktop Preview', 'deartimeline' ),
 		'dearti_render_preview_meta_box',
 		'dearti_event',
 		'normal',
-		'low'
+		'high'
 	);
 }
 add_action( 'add_meta_boxes', 'dearti_add_meta_boxes' );
